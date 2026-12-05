@@ -1,0 +1,56 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "inplain",
+  "name": "Inplain",
+  "version": "0.1.0",
+  "description": "Create decks, documents, and dashboards with the agents in Orca, then open and share them from an Inplain sidebar.",
+  "license": "MIT",
+  "repository": "https://github.com/io-oi-ai/inplain",
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "main": "dist/main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "artifacts",
+        "title": "Inplain",
+        "icon": "file-text",
+        "entry": "panel/index.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "showArtifacts",
+        "title": "Inplain: Show artifacts",
+        "action": "sidebar.right.toggle"
+      },
+      {
+        "id": "refreshArtifacts",
+        "title": "Inplain: Refresh artifacts"
+      }
+    ],
+    "settings": [
+      {
+        "key": "plainPath",
+        "title": "Inplain command line",
+        "description": "Path to the plain executable. Leave empty to find it on PATH.",
+        "type": "string",
+        "placeholder": "/usr/local/bin/plain",
+        "default": ""
+      },
+      {
+        "key": "siteUrl",
+        "title": "Inplain site URL",
+        "description": "The Inplain web app opened by the sidebar.",
+        "type": "string",
+        "default": "https://inplain.app"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "settings:own" }
+  ]
+}
