@@ -17,8 +17,9 @@ orca plugin install io-oi-ai/inplain-orca
 To develop from a source checkout:
 
 ```bash
-orca plugin validate plugins/orca
-orca plugin dev load plugins/orca
+cd /path/to/inplain-orca
+orca plugin validate .
+orca plugin dev load .
 ```
 
 Orca prints an approval fingerprint for this `trusted-worker` plugin. Review it, then repeat the command with the printed `--approve` value.

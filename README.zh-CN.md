@@ -17,8 +17,9 @@ orca plugin install io-oi-ai/inplain-orca
 从源码开发时运行：
 
 ```bash
-orca plugin validate plugins/orca
-orca plugin dev load plugins/orca
+cd /path/to/inplain-orca
+orca plugin validate .
+orca plugin dev load .
 ```
 
 Orca 会打印这个 `trusted-worker` 插件的批准指纹。核对后，带上它提示的 `--approve` 参数再运行一次。
