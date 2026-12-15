@@ -25,8 +25,11 @@ type Artifact = {
   updated_at: string;
 };
 
+type ConnectionState = "loading" | "missing_cli" | "signed_out" | "expired" | "connected" | "error";
+type Status = { state: Exclude<ConnectionState, "loading">; error: string | null; expiresAt?: string | null };
+
 const artifacts = atom<Artifact[] | null>(null);
-const installed = atom<boolean | null>(null);
+const connection = atom<ConnectionState>("loading");
 const busy = atom<string | null>(null);
 const note = atom<{ tone: "danger" | "neutral"; text: string } | null>(null);
 
@@ -34,11 +37,14 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 
 async function load() {
   try {
-    const [status, listing] = await Promise.all([
-      plugin.request("inplain.status", {}, { timeoutMs: 15_000 }) as Promise<{ installed: boolean; error: string | null }>,
-      plugin.request("inplain.list", {}, { timeoutMs: 30_000 }) as Promise<{ artifacts: Artifact[]; error: string | null }>,
-    ]);
-    set(installed, status.installed);
+    const status = (await plugin.request("inplain.status", {}, { timeoutMs: 15_000 })) as Status;
+    set(connection, status.state);
+    if (status.state !== "connected") {
+      set(artifacts, []);
+      set(note, status.error ? { tone: "danger", text: status.error } : null);
+      return;
+    }
+    const listing = (await plugin.request("inplain.list", {}, { timeoutMs: 30_000 })) as { artifacts: Artifact[]; error: string | null };
     set(artifacts, listing.artifacts);
     set(note, listing.error ? { tone: "danger", text: listing.error } : null);
   } catch (error) {
@@ -93,24 +99,34 @@ function ArtifactCard({ artifact }: { artifact: Artifact }) {
 
 export default function Panel() {
   const rows = read(artifacts);
-  const hasCli = read(installed);
+  const state = read(connection);
   const shown = read(note);
-  if (rows === null && hasCli === null) return <Spinner label="Loading Inplain" />;
+  if (state === "loading") return <Spinner label="Loading Inplain" />;
+  const ready = state === "connected";
+  const statusLabel =
+    state === "connected" ? "Connected" :
+    state === "expired" ? "Login expired" :
+    state === "signed_out" ? "Sign in needed" :
+    state === "missing_cli" ? "CLI needed" : "Connection error";
   return (
     <Stack gap="md">
       <Row justify="between" align="center">
         <Row gap="xs" align="center">
-          <Badge tone={hasCli ? "success" : "neutral"}>{hasCli ? "Connected" : "CLI needed"}</Badge>
+          <Badge tone={ready ? "success" : "neutral"}>{statusLabel}</Badge>
           {rows ? <Text muted size="xs">{rows.length} artifacts</Text> : null}
         </Row>
         <IconButton icon="refresh" label="Refresh" variant="ghost" size="sm" onPress={() => void load()} />
       </Row>
       {shown ? <Text tone={shown.tone === "danger" ? "danger" : undefined} muted={shown.tone !== "danger"} size="sm">{shown.text}</Text> : null}
-      {!hasCli ? (
-        <Callout tone="neutral" title="Install and sign in">
+      {!ready ? (
+        <Callout tone="neutral" title={state === "missing_cli" ? "Install Inplain" : state === "expired" ? "Your Inplain login expired" : "Sign in to Inplain"}>
           <Stack gap="xs">
-            <Text size="sm">The plugin uses the Inplain CLI already shared by the web app and MCP server.</Text>
-            <Code block>npm i -g @inplain/cli{"\n"}plain login</Code>
+            <Text size="sm">
+              {state === "missing_cli"
+                ? "Install the Inplain CLI, then sign in with the same account you use on the web."
+                : "Run plain login to reconnect the CLI, MCP tools, and this sidebar to your Inplain workspace."}
+            </Text>
+            <Code block>{state === "missing_cli" ? "npm i -g @inplain/cli\nplain login" : "plain login"}</Code>
           </Stack>
         </Callout>
       ) : rows?.length ? (

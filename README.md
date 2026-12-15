@@ -35,9 +35,12 @@ In Orca Settings → MCP servers, add a command server:
 
 The agent receives Inplain's `generate_artifact`, `edit_artifact`, and `export` tools. Generated artifacts are shareable web pages; Office export remains available as a fallback.
 
+`generate_artifact` saves new work to the signed-in Inplain workspace by default, so it appears in this sidebar. Pass the returned document ID back to `edit_artifact` to update the same artifact.
+
 ## What the sidebar does
 
 - Lists the latest 50 artifacts from the signed-in Inplain workspace.
+- Distinguishes a missing CLI, signed-out session, and expired login instead of showing a false connected state.
 - Opens an artifact in the Inplain web app.
 - Creates and opens a snapshot share link.
 - Lets custom/self-hosted deployments override the site URL and CLI path.

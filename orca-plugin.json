@@ -3,10 +3,10 @@
   "execution": "trusted-worker",
   "id": "inplain",
   "name": "Inplain",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Create decks, documents, and dashboards with the agents in Orca, then open and share them from an Inplain sidebar.",
   "license": "MIT",
-  "repository": "https://github.com/io-oi-ai/inplain",
+  "repository": "https://github.com/io-oi-ai/inplain-orca",
   "engines": {
     "orca": ">=1.4.276"
   },

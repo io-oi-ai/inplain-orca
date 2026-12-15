@@ -35,9 +35,12 @@ Orca 会打印这个 `trusted-worker` 插件的批准指纹。核对后，带上
 
 agent 随即获得 `generate_artifact`、`edit_artifact`、`export` 等 Inplain 工具。默认交付是可分享网页，Office 文件导出作为兼容兜底。
 
+`generate_artifact` 默认会把新产物保存进当前 Inplain workspace，因此生成完成后会出现在本侧栏中。继续编辑时把返回的 document ID 传给 `edit_artifact`，即可回写同一份 artifact。
+
 ## 右侧栏能力
 
 - 展示当前 Inplain 账户最近 50 个 artifact；
+- 准确区分 CLI 未安装、未登录和登录过期，不再误显示为已连接；
 - 在 Inplain 工作台打开指定 artifact；
 - 一键创建并打开 snapshot 分享链接；
 - 支持自定义 CLI 路径和自托管站点地址。

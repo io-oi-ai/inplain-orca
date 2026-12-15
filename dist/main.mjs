@@ -62,10 +62,22 @@ export default async function activate(orca) {
 
   async function status() {
     try {
-      await plain(["config"]);
-      return { installed: true, error: null };
+      const output = await plain(["config"]);
+      const config = JSON.parse(output);
+      if (!config?.apiKey) {
+        return { state: "signed_out", error: null };
+      }
+      if (config.apiKeyExpiresAt) {
+        const expiresAt = new Date(config.apiKeyExpiresAt).getTime();
+        if (Number.isFinite(expiresAt) && expiresAt <= Date.now()) {
+          return { state: "expired", error: null, expiresAt: config.apiKeyExpiresAt };
+        }
+      }
+      return { state: "connected", error: null, expiresAt: config.apiKeyExpiresAt ?? null };
     } catch (error) {
-      return { installed: false, error: message(error) };
+      const detail = message(error);
+      const missing = /ENOENT|not found|not recognized|spawn plain/i.test(detail);
+      return { state: missing ? "missing_cli" : "error", error: detail };
     }
   }
 
